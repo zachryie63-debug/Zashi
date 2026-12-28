@@ -1,0 +1,175 @@
+{
+  "entities": {
+    "UserPrivateProfile": {
+      "title": "UserPrivateProfile",
+      "description": "Private user account record containing PII and personal preferences, readable and writable only by the owner.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "displayName": { "type": "string", "description": "User display name" },
+        "username": { "type": "string", "description": "Unique handle without @" },
+        "email": { "type": "string", "description": "Private email address" },
+        "phone": { "type": "string", "description": "Private phone number" },
+        "statusText": { "type": "string", "description": "Short bio/status message" },
+        "photoUrl": { "type": "string", "description": "Avatar URL or compressed inline data URI" },
+        "online": { "type": "boolean", "description": "Current presence flag" },
+        "discoverable": { "type": "boolean", "description": "Allow appearance in user search directory" },
+        "notificationsEnabled": { "type": "boolean", "description": "Enable local push alerts" },
+        "readReceiptsEnabled": { "type": "boolean", "description": "Send read receipts in chats" },
+        "showOnlineStatus": { "type": "boolean", "description": "Show online indicator to other users" },
+        "lastSeen": { "type": "string", "format": "date-time", "description": "Server timestamp of last activity" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Account creation server timestamp" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last profile update server timestamp" }
+      },
+      "required": ["userId", "displayName", "username", "statusText", "online", "discoverable", "notificationsEnabled", "readReceiptsEnabled", "showOnlineStatus", "lastSeen", "createdAt", "updatedAt"]
+    },
+    "DirectoryEntry": {
+      "title": "DirectoryEntry",
+      "description": "Public, PII-free user card for search, contacts, and presence indicators.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID" },
+        "displayName": { "type": "string", "description": "Public display name" },
+        "username": { "type": "string", "description": "Public handle" },
+        "usernameLower": { "type": "string", "description": "Lowercase handle for search queries" },
+        "statusText": { "type": "string", "description": "Public status line" },
+        "photoUrl": { "type": "string", "description": "Avatar URL or compressed inline data URI" },
+        "online": { "type": "boolean", "description": "Online presence flag" },
+        "discoverable": { "type": "boolean", "description": "Whether listed in user search" },
+        "lastSeen": { "type": "string", "format": "date-time", "description": "Server timestamp of last seen" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp of creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of update" }
+      },
+      "required": ["userId", "displayName", "username", "usernameLower", "statusText", "online", "discoverable", "lastSeen", "createdAt", "updatedAt"]
+    },
+    "FriendEntry": {
+      "title": "FriendEntry",
+      "description": "Saved friend/contact under a user's private collection.",
+      "type": "object",
+      "properties": {
+        "friendUid": { "type": "string", "description": "Friend Firebase Auth UID" },
+        "displayName": { "type": "string", "description": "Friend display name" },
+        "username": { "type": "string", "description": "Friend handle" },
+        "statusText": { "type": "string", "description": "Friend status message" },
+        "photoUrl": { "type": "string", "description": "Friend avatar" },
+        "nickname": { "type": "string", "description": "Optional custom contact label" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp added" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp updated" }
+      },
+      "required": ["friendUid", "displayName", "username", "statusText", "createdAt", "updatedAt"]
+    },
+    "ChatThread": {
+      "title": "ChatThread",
+      "description": "Private 1:1 or group chat conversation metadata.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string", "enum": ["PRIVATE", "GROUP"], "description": "Conversation kind" },
+        "title": { "type": "string", "description": "Group name or empty string for private chat" },
+        "description": { "type": "string", "description": "Optional group description" },
+        "photoUrl": { "type": "string", "description": "Optional group avatar" },
+        "createdBy": { "type": "string", "description": "Creator UID" },
+        "memberUids": { "type": "array", "description": "Bounded list of member UIDs (max 50)" },
+        "readByUids": { "type": "array", "description": "UIDs that have read the latest message" },
+        "peerDisplayName": { "type": "string", "description": "Fallback peer display name for private threads" },
+        "peerPhotoUrl": { "type": "string", "description": "Fallback peer photo for private threads" },
+        "lastMessageText": { "type": "string", "description": "Preview of the latest message" },
+        "lastMessageType": { "type": "string", "enum": ["TEXT", "IMAGE", "VIDEO", "DOCUMENT", "VOICE", "SYSTEM"], "description": "Kind of the latest message" },
+        "lastMessageSenderId": { "type": "string", "description": "Sender UID of latest message" },
+        "lastMessageSenderName": { "type": "string", "description": "Sender display name of latest message" },
+        "lastMessageAt": { "type": "string", "format": "date-time", "description": "Server timestamp of latest message" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp created" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp updated" }
+      },
+      "required": ["type", "title", "createdBy", "memberUids", "readByUids", "lastMessageText", "lastMessageType", "lastMessageSenderId", "lastMessageSenderName", "lastMessageAt", "createdAt", "updatedAt"]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Message inside a chat thread with denormalized memberUids for O(1) security evaluation.",
+      "type": "object",
+      "properties": {
+        "chatId": { "type": "string", "description": "Parent chat document ID" },
+        "senderId": { "type": "string", "description": "Author UID" },
+        "senderName": { "type": "string", "description": "Author display name" },
+        "memberUids": { "type": "array", "description": "Denormalized chat member UIDs" },
+        "type": { "type": "string", "enum": ["TEXT", "IMAGE", "VIDEO", "DOCUMENT", "VOICE", "SYSTEM"], "description": "Message payload type" },
+        "text": { "type": "string", "description": "Message body or caption" },
+        "mediaName": { "type": "string", "description": "Optional attachment filename" },
+        "mediaMimeType": { "type": "string", "description": "Optional attachment MIME type" },
+        "mediaSizeBytes": { "type": "integer", "description": "Optional attachment size in bytes" },
+        "mediaDataBase64": { "type": "string", "description": "Optional compressed inline thumbnail or short audio base64" },
+        "mediaDurationMs": { "type": "integer", "description": "Optional voice/video duration in milliseconds" },
+        "waveform": { "type": "string", "description": "Optional comma-separated voice waveform bars" },
+        "replyToText": { "type": "string", "description": "Optional quoted message preview" },
+        "replyToSender": { "type": "string", "description": "Optional quoted sender name" },
+        "status": { "type": "string", "enum": ["SENT", "DELIVERED", "READ"], "description": "Delivery/read state" },
+        "deliveredToUids": { "type": "array", "description": "UIDs that received the message" },
+        "readByUids": { "type": "array", "description": "UIDs that read the message" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp created" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp updated" }
+      },
+      "required": ["chatId", "senderId", "senderName", "memberUids", "type", "text", "status", "deliveredToUids", "readByUids", "createdAt", "updatedAt"]
+    },
+    "CallRecord": {
+      "title": "CallRecord",
+      "description": "Audio or video call signaling and history entry.",
+      "type": "object",
+      "properties": {
+        "callerId": { "type": "string", "description": "Caller UID" },
+        "callerName": { "type": "string", "description": "Caller display name" },
+        "callerPhoto": { "type": "string", "description": "Caller avatar" },
+        "calleeId": { "type": "string", "description": "Callee UID" },
+        "calleeName": { "type": "string", "description": "Callee display name" },
+        "calleePhoto": { "type": "string", "description": "Callee avatar" },
+        "participantUids": { "type": "array", "description": "Exact two participant UIDs" },
+        "callType": { "type": "string", "enum": ["AUDIO", "VIDEO"], "description": "Audio or video call" },
+        "status": { "type": "string", "enum": ["RINGING", "CONNECTED", "ENDED", "MISSED", "DECLINED"], "description": "Call lifecycle state" },
+        "durationSeconds": { "type": "integer", "description": "Elapsed call duration in seconds" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp created" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp updated" }
+      },
+      "required": ["callerId", "callerName", "calleeId", "calleeName", "participantUids", "callType", "status", "durationSeconds", "createdAt", "updatedAt"]
+    },
+    "AiChatMessage": {
+      "title": "AiChatMessage",
+      "description": "Persistent turn in a user's private ZASHI AI assistant conversation.",
+      "type": "object",
+      "properties": {
+        "role": { "type": "string", "enum": ["USER", "MODEL"], "description": "Speaker role" },
+        "text": { "type": "string", "description": "Message text content" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp created" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp updated" }
+      },
+      "required": ["role", "text", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "UserPrivateProfile" },
+      "description": "Owner-only private profile with PII and preferences."
+    },
+    "/directory/{userId}": {
+      "schema": { "$ref": "DirectoryEntry" },
+      "description": "Public PII-free user directory for search and online presence."
+    },
+    "/users/{userId}/friends/{friendId}": {
+      "schema": { "$ref": "FriendEntry" },
+      "description": "Owner-only saved friends and contacts."
+    },
+    "/users/{userId}/ai_messages/{messageId}": {
+      "schema": { "$ref": "AiChatMessage" },
+      "description": "Owner-only ZASHI AI assistant conversation history."
+    },
+    "/chats/{chatId}": {
+      "schema": { "$ref": "ChatThread" },
+      "description": "Private and group chat threads visible only to members."
+    },
+    "/chats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "ChatMessage" },
+      "description": "Messages inside a chat thread with denormalized memberUids."
+    },
+    "/calls/{callId}": {
+      "schema": { "$ref": "CallRecord" },
+      "description": "Audio and video call history and signaling entries visible only to participants."
+    }
+  }
+}

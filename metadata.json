@@ -1,0 +1,6 @@
+{
+  "name": "ZASHI",
+  "description": "Real-time Android messaging app with private & group chats, media sharing, voice notes, call logs, friends, dark/light themes, and a Gemini-powered AI chat assistant.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
